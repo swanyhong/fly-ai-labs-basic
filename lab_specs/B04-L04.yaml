@@ -1,0 +1,30 @@
+id: B04-L04
+chapter: 4
+title: FacetGrid 와 pairplot
+time_min: 15
+objective: FacetGrid 로 row/col 그룹별 그래프를 그리고, pairplot 으로 iris 의 모든 수치형 조합을 한 번에 시각화한다.
+sources: ["기초 교재 Practice 7-1 (p.126)", "기초 교재 Practice 8-1 (p.128)"]
+changes: "sns.load_dataset('iris') 대신 datasets/iris.csv 를 읽도록 수정."
+src: lab_src/ch04_seaborn/B04-L04_facetgrid_pairplot.py
+steps:
+  - title: FacetGrid 와 scatterplot
+    detail: "`FacetGrid(tips, col='time', row='sex')` 후 `g.map(sns.scatterplot, 'total_bill', 'tip')`."
+    expected: "2x2 서브플롯"
+  - title: FacetGrid 와 histplot
+    detail: "`g.map_dataframe(sns.histplot, x='total_bill')` 로 히스토그램을 그린다."
+  - title: iris 데이터와 pairplot
+    detail: "`iris.csv` 를 읽어 150행 5열을 확인하고 `sns.pairplot(iris, hue='species')` 를 그린다."
+    expected: "4x4 그리드, 대각선은 히스토그램"
+expected_result: 2x2 FacetGrid 두 개와 4x4 pairplot 이 표시된다.
+verify:
+  - "g.axes.shape == (2, 2)"
+  - "iris.shape == (150, 5)"
+  - "pairplot 의 axes.shape == (4, 4)"
+troubleshooting:
+  - problem: "map_dataframe 대신 map 으로 histplot 을 호출하면 오류가 난다"
+    solution: "histplot 은 x= 키워드가 필요하므로 map_dataframe(sns.histplot, x='total_bill') 을 사용한다."
+  - problem: "pairplot 이 느리거나 그래프가 겹쳐 보인다"
+    solution: "컬럼 수가 많으면 vars 인자로 일부만 선택하고 corner=True 를 사용한다."
+extension:
+  - "pairplot(kind='kde', diag_kind='kde') 로 바꿔 본다."
+instructor_notes: "총 15분: FacetGrid 8분, pairplot 7분. map 은 위치 인자(컬럼명 문자열)를, map_dataframe 은 키워드 인자를 받는다는 점을 반복해서 강조한다. pairplot 에서 species 별로 군집이 잘 나뉘는 변수 쌍을 학습자가 찾게 하고 분류 문제로 이어지는 연결을 언급한다."

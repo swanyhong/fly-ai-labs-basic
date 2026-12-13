@@ -1,0 +1,36 @@
+id: B03-L06
+chapter: 3
+title: 타이타닉 통계 계산
+time_min: 10
+objective: count, value_counts, unique, mean, std, var, sum, min, max, sort_values 로 데이터를 요약한다.
+sources: ["기초 교재 Practice 7-1 (p.95-96)", "기초 교재 Practice 7-2 (p.97-98)"]
+changes: 교재 본문의 'values_count()' 오타를 value_counts() 로 수정. Pandas 3.x 에서 value_counts() 결과 이름이 'count' 로 바뀐 점과 unique() 가 배열이 아닌 pandas 확장 배열을 반환할 수 있는 점 반영. titanic.csv 를 pd_titanic.csv 로 대체.
+src: lab_src/ch03_pandas/B03-L06_statistics.py
+steps:
+  - title: 개수와 범주 확인
+    detail: "`count()`, `value_counts()`, `unique()`, `nunique()` 로 컬럼별 개수와 범주를 확인한다."
+    expected: Sex male 577 / female 314, Embarked unique 에 nan 포함
+  - title: 평균과 조건부 평균
+    detail: "`mean(numeric_only=True)` 와 조건으로 추출한 뒤 평균을 구한다."
+    expected: Age 평균 29.70, 여성 평균 27.92
+  - title: 표준편차·분산·합계·최대/최소
+    detail: "`std()`, `var()`, `sum()`, `min()`, `max()` 를 구하고 var 가 std 의 제곱인지 확인한다."
+    expected: std 14.53, var 211.02, Min 0.42, Max 80.0
+  - title: 정렬
+    detail: "`sort_values(by='Age', ascending=False)` 로 나이 많은 순서로 정렬한다."
+    expected: 첫 행 Age 80.0
+expected_result: 타이타닉 데이터의 범주 분포와 기본 통계량을 올바르게 계산한다.
+verify:
+  - "cnt['Age'] == 714"
+  - "sex_counts['male'] == 577"
+  - "round(means['Age'], 2) == 29.70"
+  - "round(f_age, 2) == 27.92"
+  - "oldest['Age'].iloc[0] == 80.0"
+troubleshooting:
+  - problem: "AttributeError: 'Series' object has no attribute 'values_count'"
+    solution: "함수 이름은 `value_counts()` 이다(교재 오타)."
+  - problem: "TypeError: could not convert string to float (titanic.mean())"
+    solution: "문자열 컬럼이 있으면 `mean(numeric_only=True)` 로 수치형만 계산한다."
+extension:
+  - "`titanic.groupby('Pclass')['Survived'].mean()` 으로 객실 등급별 생존율을 구해 보자."
+instructor_notes: "10분 짧은 Lab 이므로 결과 해석에 집중한다. count 가 결측을 제외한 개수라는 점(교재의 '전체의 개수' 는 부정확)을 확인시킨다. Age 평균이 결측 제외 평균이라는 점, unique 에 nan 이 포함되지만 nunique 는 기본적으로 제외한다는 점을 질문으로 다룬다."

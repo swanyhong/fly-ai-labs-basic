@@ -1,0 +1,42 @@
+id: B01-L01
+chapter: 1
+title: 배열 생성과 속성 확인
+time_min: 15
+objective: np.array() 로 1·2·3차원 배열을 만들고 shape, ndim, size, dtype, itemsize 속성을 읽어 배열의 구조를 설명할 수 있다.
+sources: ["기초 교재 Practice 2-1 (p.4)", "기초 교재 Practice 3-1 (p.6)"]
+changes: >-
+  교재 Practice 3-1 의 3차원 배열 코드가 print_att(arr) 가 아니라 print(arr), print(type(arr)) 로 잘못 적혀 있고
+  결과의 마지막 줄이 itemsize 인데 'dtype : 4' 로 표기되어 있어 바로잡았다. 또한 교재는 정수 배열의 dtype 을 int32 로 보여 주지만
+  NumPy 2.x 의 Linux/macOS 에서는 int64 이므로 값 대신 속성 관계(nbytes = size × itemsize)로 검증한다.
+src: lab_src/ch01_numpy/B01-L01_ndarray_basics.py
+steps:
+  - title: 1차원·2차원·3차원 배열 만들기
+    detail: "`np.array()` 에 리스트 깊이를 달리하여 `arr1`(1차원), `arr2`(2×3), `arr3`(3×2×4) 를 만들고 출력하며 `type()` 을 확인한다."
+    expected: "세 배열 모두 `<class 'numpy.ndarray'>`"
+  - title: 속성 출력 함수 만들기
+    detail: "`print_att(arr)` 안에 `shape`, `ndim`, `size`, `dtype`, `itemsize` 를 출력하는 코드를 작성한다."
+  - title: 세 배열의 속성 비교
+    detail: "세 배열에 `print_att` 를 적용하여 차원이 늘 때 shape/ndim/size 가 어떻게 변하는지 관찰한다."
+    expected: "shape (4,) / (2, 3) / (3, 2, 4), ndim 1/2/3, size 4/6/24"
+  - title: 속성 사이의 관계 검증
+    detail: "`ndim == len(shape)`, `size == prod(shape)`, `nbytes == size * itemsize` 를 `assert` 로 확인한다."
+expected_result: "arr1·arr2·arr3 의 shape 가 각각 (4,), (2, 3), (3, 2, 4) 이고 모든 assert 와 'Step 1 OK', '속성 관계 검증 OK' 가 출력된다."
+verify:
+  - "arr1.shape == (4,), arr2.shape == (2, 3), arr3.shape == (3, 2, 4)"
+  - "ndim 이 각각 1, 2, 3 이고 size 가 4, 6, 24"
+  - "type(arr) 가 numpy.ndarray"
+  - "nbytes == size * itemsize 가 세 배열 모두 성립"
+troubleshooting:
+  - problem: "NameError: name 'np' is not defined"
+    solution: "첫 코드 셀(import numpy as np)을 실행하지 않은 경우다. 셀을 위에서부터 순서대로 실행한다."
+  - problem: "shape 가 (3,) 로 나오는데 (2, 3) 을 기대했다"
+    solution: "바깥 대괄호가 빠졌는지 확인한다. 2차원은 [[...], [...]] 처럼 리스트 안에 리스트를 넣어야 한다."
+  - problem: "dtype 이 교재(int32)와 다르게 int64 로 나온다"
+    solution: "정상이다. 기본 정수 타입은 플랫폼/NumPy 버전에 따라 다르다. 필요하면 dtype 을 명시한다."
+extension:
+  - "4차원 배열(예: shape (2, 2, 2, 2))을 만들고 속성을 확인해 본다."
+  - "dtype=np.int8 로 arr3 를 다시 만들어 nbytes 가 얼마나 줄어드는지 비교한다."
+instructor_notes: >-
+  15분 중 Step 1 은 5분, 속성 확인과 검증은 10분으로 배분한다. 학생들이 중첩 대괄호 개수와 차원 수를 연결하지 못하는 경우가 많으므로
+  안쪽 리스트 개수를 직접 세게 한다. 교재의 int32 결과와 다르게 나오는 점을 짚어 'dtype 은 환경에 따라 다르므로 명시적으로 지정한다'는 습관을
+  이야기한다. 토론: shape (3, 2, 4) 에서 3 은 무엇의 개수인가?

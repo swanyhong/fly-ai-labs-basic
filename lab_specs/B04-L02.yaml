@@ -1,0 +1,32 @@
+id: B04-L02
+chapter: 4
+title: 히스토그램·박스플롯·바이올린플롯으로 분포 보기
+time_min: 15
+objective: histplot/displot, boxplot, violinplot 으로 분포와 그룹별 차이를 시각화하고 axes-level 과 figure-level 함수의 차이를 이해한다.
+sources: ["기초 교재 Practice 3-1 (p.115-116)", "기초 교재 Practice 3-2 (p.117)", "기초 교재 Practice 4-1 (p.119)", "기초 교재 Practice 5-1 (p.121)"]
+changes: "distplot 삭제(0.14 이전 deprecated)에 따라 histplot/displot 만 사용. 교재 p.117/p.119/p.121 에서 코드 블록 위치가 뒤바뀐 부분을 올바른 순서로 재배치."
+src: lab_src/ch04_seaborn/B04-L02_distribution_plots.py
+steps:
+  - title: histplot 과 bins, kde
+    detail: "`histplot(data=tips, x='total_bill', bins=10, kde=True)` 를 그린다."
+  - title: displot
+    detail: "`displot(..., kde=True, col='time')` 으로 그룹별 히스토그램을 그리고 반환값이 FacetGrid 임을 확인한다."
+    expected: "Lunch/Dinner 두 개의 서브플롯"
+  - title: boxplot
+    detail: "단일 boxplot 후 `x='smoker', y='total_bill'` 그룹별 boxplot 을 그린다."
+  - title: violinplot 과 hue
+    detail: "violinplot 을 그린 뒤 `hue='sex'` 로 성별을 나눈다."
+expected_result: 히스토그램+KDE, 시간대별 displot, 박스플롯, 바이올린플롯이 오류 없이 표시된다.
+verify:
+  - "displot 반환값이 sns.FacetGrid"
+  - "boxplot 반환값이 matplotlib Axes"
+  - "hue 지정 후 범례가 존재"
+troubleshooting:
+  - problem: "AttributeError: module 'seaborn' has no attribute 'distplot'"
+    solution: "distplot 은 삭제되었다. histplot(kde=True) 또는 displot 을 사용한다."
+  - problem: "displot 결과에 plt.figure 크기 설정이 먹히지 않는다"
+    solution: "figure-level 함수이므로 height, aspect 인자로 크기를 조절한다."
+extension:
+  - "violinplot 에 split=True 를 추가해 hue 를 한쪽씩 나눠 본다."
+  - "stripplot 을 boxplot 위에 겹쳐 개별 점을 확인한다."
+instructor_notes: "총 15분: histplot 4분, displot 3분, box 4분, violin 4분. bins 값에 따라 분포 인상이 달라짐을 직접 바꿔 보게 한다. 박스플롯의 수염과 이상치 정의(1.5 IQR)를 칠판에 그려 설명하고, 바이올린의 폭이 밀도임을 연결한다. 어떤 상황에서 박스보다 바이올린이 유리한지 토론한다."

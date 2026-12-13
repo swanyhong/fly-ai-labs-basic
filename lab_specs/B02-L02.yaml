@@ -1,0 +1,39 @@
+id: B02-L02
+chapter: 2
+title: 범례·축 범위·눈금·색상
+time_min: 15
+objective: 범례, xlim/ylim, xticks/yticks 와 레이블, 색상 지정 방식 3가지를 적용한다.
+sources:
+- 기초 교재 Practice 4-1 (p.30-31)
+- 기초 교재 Practice 4-2 (p.32)
+- 기초 교재 Practice 4-3 (p.33-34)
+- 기초 교재 Practice 4-4 (p.35)
+changes: 교재 4-2 는 범례가 보이지 않으므로 legend() 호출을 추가했다.
+src: lab_src/ch02_matplotlib/B02-L02_legend_axis_color.py
+steps:
+- title: 범례 표시와 위치
+  detail: '`label=` 과 `plt.legend(loc=...)` 를 사용한다.'
+- title: 축 범위
+  detail: '`plt.xlim`, `plt.ylim` 으로 표시 구간을 제한한다.'
+- title: 눈금과 눈금 레이블
+  detail: '`xticks`/`yticks` 로 눈금 위치와 `labels`, `rotation` 을 지정하고 눈금을 지운다.'
+- title: 색상 지정 3가지
+  detail: Base color, CSS color name, Hex code 로 색을 지정한다.
+expected_result: 범례가 있는 3개 선, 축 범위가 제한된 sin 곡선, 눈금 레이블이 Jan/Feb/Mar 인 그래프, 네 가지 색의 직선이 표시된다.
+verify:
+- 범례 텍스트가 ['Sin A','Sin B','Sin C']
+- '`get_xlim()==(2, 8)`, `get_ylim()==(-1, 0.8)`'
+- x 눈금 레이블이 ['Jan','Feb','Mar']
+- 세 번째 선 색이 `#524fa1`, 네 번째가 검정
+troubleshooting:
+- problem: 범례가 나타나지 않음
+  solution: '`label=` 만으로는 부족하다. `plt.legend()` 를 호출한다. 교재 4-2 도 legend() 호출이 빠져 있다.'
+- problem: '`xticks` 의 `labels` 개수 오류'
+  solution: 눈금 위치 리스트와 labels 의 길이가 같아야 한다.
+- problem: yticks(np.arange(-1.0, 1.1)) 결과가 의심스러움
+  solution: arange 는 끝값을 포함하지 않으므로 stop 을 1.1 로 해 1.0 까지 포함시킨 것이다.
+extension:
+- '`plt.legend(loc=''lower left'', ncol=3)` 를 시도해 보자.'
+- '`plt.grid(True)` 를 추가해 보자.'
+instructor_notes: '범례→축 범위→눈금→색상 순으로 4분씩 진행한다. xlim 은 데이터를 자르는 것이 아니라 보는 창만 바꾼다는 점을 강조한다. 흔한 실수는 legend()
+  누락, 눈금 개수와 labels 개수 불일치이다. 토론: 보고서에 쓸 색은 어떤 지정 방식이 좋은가?'

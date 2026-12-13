@@ -1,0 +1,30 @@
+id: B04-L03
+chapter: 4
+title: 히트맵으로 상관계수와 결측치 표현
+time_min: 10
+objective: select_dtypes 와 corr 로 상관계수 행렬을 만들어 heatmap 으로 그리고, isnull 히트맵으로 결측 패턴을 확인한다.
+sources: ["기초 교재 Practice 6-1 (p.123-124)"]
+changes: "교재의 Kaggle 판 Titanic(Ticket, Cabin 컬럼) 대신 seaborn-data 판(소문자 컬럼, deck)을 사용. 코드는 소문자 변환 후 deck/cabin 중 있는 컬럼을 쓴다."
+src: lab_src/ch04_seaborn/B04-L03_heatmap.py
+steps:
+  - title: 수치형 컬럼 선택과 상관계수
+    detail: "`tips.select_dtypes(['number'])` 로 수치형 컬럼만 고르고 `df.corr()` 로 3x3 상관행렬을 만든다."
+    expected: "total_bill, tip, size"
+  - title: heatmap
+    detail: "`sns.heatmap(corr, annot=True, cmap='viridis')` 로 그린다."
+  - title: 결측치 지도
+    detail: "titanic 일부 컬럼의 `isnull()` 을 heatmap 으로 그린다."
+    expected: "age, deck 에 결측 표시"
+expected_result: 숫자가 표시된 상관계수 히트맵과 결측 위치를 보여주는 Titanic 히트맵이 나타난다.
+verify:
+  - "corr.shape == (3, 3)"
+  - "total_bill 과 tip 의 상관계수 ≈ 0.676"
+  - "age 컬럼에 결측이 존재"
+troubleshooting:
+  - problem: "ValueError: could not convert string to float (corr 계산 시)"
+    solution: "문자열 컬럼이 포함된 DataFrame 에 corr() 를 쓰면 pandas 3.x 에서 오류가 난다. select_dtypes 로 수치형만 사용하거나 numeric_only=True 를 지정한다."
+  - problem: "KeyError: 'Ticket'"
+    solution: "seaborn 판 titanic 은 소문자 컬럼명이며 Ticket/Cabin 이 없다. deck 컬럼을 사용한다."
+extension:
+  - "mask 인자로 상관행렬의 위쪽 삼각형을 가려 본다."
+instructor_notes: "총 10분: 상관계수 5분, 결측 지도 5분. 상관계수는 인과가 아님을 강조한다. 결측 지도에서 deck 의 결측 비율이 매우 높음을 보고 처리 전략(삭제/대체)을 토론하게 한다. cmap 을 coolwarm 등으로 바꿔 보게 해도 좋다."

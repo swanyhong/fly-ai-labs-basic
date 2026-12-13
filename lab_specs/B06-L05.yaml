@@ -1,0 +1,44 @@
+id: B06-L05
+chapter: 6
+title: 로지스틱 회귀 - 당뇨병 이진 분류
+time_min: 25
+objective: 0 값 이상치를 처리하고 표준화한 뒤 LogisticRegression 으로 이진 분류를 수행하고 정확도·정밀도·재현율·F1·ROC-AUC 로 평가한다.
+sources: ["기초 교재 Practice 9-1 (p.174-177)"]
+changes: >-
+  diabetes.csv 는 GitHub(plotly/datasets, Pima Indians)에서 받아 datasets/ml2_diabetes.csv 로 사용. 삭제된 np.NaN 을 np.nan 으로, Pandas 3 에서 동작하지 않는
+  fillna(inplace=True) 체인을 대입 방식으로, 정의되지 않은 plot_roc_curve 를 직접 구현한 ROC 그리기로 교체. 코드 순서(0→NaN 변환이 먼저)를 바로잡고 F1/AUC/혼동 행렬 추가.
+src: lab_src/ch06_ml_regression_unsupervised/B06-L05_logistic_regression.py
+steps:
+  - title: 데이터 확인
+    detail: "`info()` 와 `Outcome` 분포를 확인한다 (0: 500, 1: 268)."
+    expected: 768행 9열, 결측 없음
+  - title: 0 값 이상치 처리
+    detail: "5개 피처의 0 개수를 세고, 0 을 NaN 으로 바꾼 뒤 평균/중앙값으로 채운다."
+    expected: "Glucose 5, BloodPressure 35, SkinThickness 227, Insulin 374, BMI 11"
+  - title: 분할과 스케일링
+    detail: "`stratify=y` 로 8:2 분할하고 학습 데이터에만 `StandardScaler` 를 fit 한다."
+    expected: "(614, 8), (154, 8)"
+  - title: 학습과 예측
+    detail: "`LogisticRegression` 을 학습하고 `predict_proba` 로 확률, `predict` 로 클래스를 얻는다."
+    expected: "[1 0 0 0 0 0 0 1 0 1 0 0 0 0 0 0 1 0 1 0]"
+  - title: 평가와 ROC 곡선
+    detail: "정확도/정밀도/재현율/F1/AUC 를 계산하고 혼동 행렬과 ROC 곡선을 그린다."
+    expected: accuracy 0.7078, precision 0.6, recall 0.5, AUC 약 0.813
+expected_result: 정확도 약 0.708, 정밀도 0.60, 재현율 0.50, F1 약 0.545, AUC 약 0.813 이며 ROC 곡선이 대각선보다 위에 그려진다.
+verify:
+  - "diabetes.isnull().sum().sum() == 0, 0 값 없음"
+  - "X_train.shape == (614, 8)"
+  - "정확도 0.7~0.9, AUC 0.75~0.95"
+troubleshooting:
+  - problem: "AttributeError: np.NaN was removed in the NumPy 2.0 release"
+    solution: "np.nan 을 사용한다."
+  - problem: "NameError: name 'plot_roc_curve' is not defined"
+    solution: "roc_curve 로 FPR/TPR 을 구해 plt.plot 으로 직접 그린다."
+  - problem: "fillna(inplace=True) 후에도 값이 채워지지 않음 (Pandas 3 Copy-on-Write)"
+    solution: "df[c] = df[c].fillna(값) 처럼 대입한다."
+extension:
+  - "임계값을 0.3 으로 낮춰 재현율/정밀도 변화를 비교하기"
+  - "class_weight='balanced' 를 적용해 재현율 변화 확인하기"
+instructor_notes: >-
+  이상치 처리 8분, 분할·스케일링 5분, 학습·평가 12분으로 진행한다. 로지스틱 회귀는 이름이 회귀지만 확률을 구해 분류하는 알고리즘임을 반복해 강조한다.
+  정확도만 보면 안 되는 이유(클래스 불균형)와 재현율의 의미를 환자 놓침 사례로 토론한다. 분할 전 결측 대체는 누수의 소지가 있음을 짚는다.

@@ -1,0 +1,44 @@
+id: B05-L02
+chapter: 5
+title: 유방암 진단 - 선형 SVM
+time_min: 25
+objective: Breast Cancer 데이터를 스케일링한 뒤 선형 커널 SVM 으로 분류하고, 혼동행렬과 정밀도·재현율을 양성 클래스(1=benign) 기준으로 정확히 해석한다.
+sources: ["기초 교재 Practice 3-1 (p.141-144)"]
+changes: |
+  교재의 `y_test.values` 를 중복 호출하는 등 순서가 뒤섞인 전처리 코드를 정리해(`X_test` 에 `transform` 을 두 번 적용하면 안 됨) 스케일링을 한 번만 적용한다.
+  타깃 0=malignant, 1=benign 이라는 의미 설명, F1, 서포트 벡터 개수, 스케일링 없는 모델과의 비교를 추가했다.
+src: lab_src/ch05_ml_supervised/B05-L02_svm_linear_cancer.py
+steps:
+  - title: 데이터 준비
+    detail: "`load_breast_cancer()` 의 `data`/`target` 을 DataFrame 으로 만들고 `target_names`, 결측치, 클래스 분포를 확인한다."
+    expected: "features (569, 30), label (569, 1)"
+  - title: 분할과 스케일링
+    detail: "`test_size=0.2, random_state=42` 로 분할하고 `StandardScaler` 를 학습 데이터로만 fit 한 뒤 y 를 1차원으로 만든다."
+    expected: "(455, 30) (114, 30)"
+  - title: 선형 SVM 학습과 예측
+    detail: "`SVC(kernel='linear')` 로 학습하고 예측한다. `n_support_` 로 서포트 벡터 수를 확인한다."
+    expected: 서포트 벡터 16 + 20 개
+  - title: 평가 지표와 혼동행렬
+    detail: "accuracy/precision/recall/F1 과 혼동행렬 히트맵을 구하고, `cf.ravel()` 로 TN/FP/FN/TP 를 꺼내 지표를 직접 계산해 비교한다."
+    expected: accuracy 0.9561, precision 0.9714, recall 0.9577
+  - title: 스케일링 없이 학습하면?
+    detail: "스케일링하지 않은 데이터로 RBF SVM 을 학습해 정확도를 비교한다."
+    expected: 약 0.947
+expected_result: 선형 SVM 테스트 정확도 0.9561, 혼동행렬 [[41,2],[3,68]].
+verify:
+  - "`dfX.shape == (569, 30)` 이고 결측치 0 개"
+  - "스케일링 후 `X_train.shape == (455, 30)`"
+  - "accuracy 0.9561, precision 0.9714, recall 0.9577"
+  - "직접 계산한 precision/recall 이 sklearn 결과와 일치"
+troubleshooting:
+  - problem: "`DataConversionWarning: A column-vector y was passed when a 1d array was expected`"
+    solution: "`y_train.values.ravel()` 로 1차원으로 변환한다."
+  - problem: 정확도가 교재와 다르게 나온다
+    solution: "`train_test_split` 의 `random_state=42`, `test_size=0.2` 를 확인하고, `X_test` 에 `sc.transform` 을 한 번만 적용했는지(두 번 적용하면 값이 틀어짐) 점검한다."
+extension:
+  - "`pos_label=0`(악성)을 양성으로 보고 precision/recall 을 다시 계산한다."
+  - "`SVC(kernel='poly')`, `kernel='sigmoid'` 의 정확도를 비교한다."
+instructor_notes: |
+  25분 배분: 데이터 5분, 분할·스케일링 5분, 학습 5분, 평가 7분, 비교 3분.
+  브레스트 캔서의 1 은 benign(양성 종양)임을 반드시 짚는다. "양성(positive)" 이라는 통계 용어와 "양성 종양"을 혼동하는 학습자가 많다.
+  `SVC(kernel='linear')` 도 스케일링에 민감함을 확인하고, recall 이 높다는 것은 benign 을 놓치지 않는다는 뜻이지 악성을 놓치지 않는다는 뜻이 아님을 토론한다.

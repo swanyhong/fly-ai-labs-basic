@@ -1,0 +1,35 @@
+id: B01-L05
+chapter: 1
+title: 인덱싱·슬라이싱·브로드캐스팅 맛보기
+time_min: 10
+objective: 인덱싱, 슬라이싱, 브로드캐스팅을 실행해 보고 결과 shape 를 예측한다(상세는 이후 과정에서 다룬다).
+sources: ["기초 교재 Review 5~7번 (p.18)"]
+changes: >-
+  교재 Review 의 5~7번은 그림과 표(Expression/Shape)만 제시하고 코드가 없어, 표의 7개 표현식과 브로드캐스팅 그림을 실행 코드로 재구성했다.
+src: lab_src/ch01_numpy/B01-L05_index_slice_broadcast.py
+steps:
+  - title: 인덱싱과 음수 인덱스
+    detail: "1차원 `data[-1]`, 2차원 `m[1, 2]` 로 원소 하나를 꺼낸다."
+    expected: "50, 6"
+  - title: 슬라이싱과 결과 shape
+    detail: "`data[0:2]`, `data[1:]`, `data[-2:]` 를 구하고 2차원 슬라이싱 7개 표현식의 shape 를 출력한다."
+    expected: "m[2] (3,), m[2:, :] (1, 3), m[:, :2] (3, 2) 등"
+  - title: 브로드캐스팅
+    detail: "`a * 2` 와 열 벡터 (3, 1) + 행 벡터 (3,) 를 계산해 결과가 (3, 3) 이 됨을 확인한다."
+    expected: "[2 4 6], 3×3 행렬(마지막 원소 33)"
+expected_result: "각 표현식의 shape 가 교재 표와 일치하고 모든 assert 가 통과한다."
+verify:
+  - "data[-1] == 50, m[1, 2] == 6"
+  - "m[2].shape == (3,), m[2:, :].shape == (1, 3), m[:, :2].shape == (3, 2)"
+  - "열 벡터 (3,1) + (3,) 결과 shape (3, 3), d2[2, 2] == 33"
+troubleshooting:
+  - problem: "IndexError: index 3 is out of bounds for axis 0 with size 3"
+    solution: "인덱스는 0 부터 시작하므로 길이 3인 축의 최대 인덱스는 2 이다."
+  - problem: "ValueError: operands could not be broadcast together"
+    solution: "뒤쪽 축부터 비교해 길이가 같거나 한쪽이 1이어야 한다. 두 shape 를 적어 비교한다."
+extension:
+  - "열 벡터 대신 행 벡터 [[10, 20, 30]] 을 더하면 결과가 어떻게 달라지는지 확인한다."
+  - "슬라이싱 결과를 수정하면 원본도 바뀌는지(뷰) 확인한다."
+instructor_notes: >-
+  10분 안에 맛보기로 진행하며 세부 규칙은 Pandas·딥러닝 장에서 반복하므로 깊게 들어가지 않는다. 교재 표(Expression/Shape)를 정답 확인에 활용한다.
+  '정수 인덱스는 축을 없애고 슬라이스는 축을 유지한다'를 한 문장으로 정리한다. 질문: m[1] 과 m[1:2] 는 값은 같은데 shape 가 왜 다른가?

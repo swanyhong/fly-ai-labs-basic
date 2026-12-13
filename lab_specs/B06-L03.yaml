@@ -1,0 +1,39 @@
+id: B06-L03
+chapter: 6
+title: 다변량 선형 회귀 - 맨해튼 임대료
+time_min: 20
+objective: 상관 분석으로 피처를 선택해 LinearRegression 을 학습하고 MSE, RMSE, MAE, R² 로 평가한다.
+sources: ["기초 교재 Practice 8-1 (p.167-170)"]
+changes: >-
+  manhattan.csv 는 GitHub(Codecademy/datasets)에서 받아 datasets/ml2_manhattan.csv 로 사용. 문자열 컬럼이 있어 Pandas 3 에서는 corr(numeric_only=True) 필수.
+  교재에 빠진 y_pred 계산 줄 추가.
+src: lab_src/ch06_ml_regression_unsupervised/B06-L03_linear_regression_manhattan.py
+steps:
+  - title: 데이터 확인
+    detail: "`info()` 와 `head()` 로 3539행 18열 구조를 확인한다."
+    expected: 3539 rows, 18 columns
+  - title: 상관 관계
+    detail: "`corr(numeric_only=True)['rent']` 를 내림차순 정렬하고 막대그래프로 그린다."
+    expected: size_sqft 0.858, bathrooms 0.769, bedrooms 0.638
+  - title: 피처 선택·분할·학습
+    detail: "7개 피처로 7:3 분할(`random_state=42`) 후 `LinearRegression` 을 학습하고 `coef_`, `intercept_` 를 출력한다."
+    expected: "intercept 약 -1151.73, size_sqft 계수 약 5.01"
+  - title: 평가
+    detail: "테스트 데이터로 `y_pred` 를 구하고 MSE/RMSE/MAE/R² 를 계산, 실제값-예측값 산점도를 그린다."
+    expected: rmse 약 1575, mae 약 975, r2 약 0.745
+expected_result: R² 약 0.745, 산점도의 점들이 대각선 주변에 분포한다.
+verify:
+  - "X_train.shape == (2477, 7)"
+  - "계수 coef_.shape == (1, 7)"
+  - "0.6 < R² < 0.9"
+troubleshooting:
+  - problem: "ValueError: could not convert string to float: 'Upper East Side' (corr 호출 시)"
+    solution: "corr(numeric_only=True) 로 숫자형 컬럼만 계산한다."
+  - problem: "NameError: name 'y_pred' is not defined"
+    solution: "평가 전에 y_pred = lr.predict(X_test) 를 먼저 실행한다."
+extension:
+  - "has_gym, min_to_subway 등을 추가·제거하며 R² 변화를 비교하기"
+  - "타깃을 np.log1p(rent) 로 변환해 학습하고 결과 비교하기"
+instructor_notes: >-
+  데이터/상관 7분, 학습 5분, 평가 8분으로 배분한다. 상관계수는 인과가 아니며 rental_id 의 상관은 우연임을 짚는다. bedrooms 계수가 음수인 이유(size_sqft, bathrooms 와의 다중공선성)를 토론한다.
+  RMSE 가 MAE 보다 큰 이유(큰 오차에 더 큰 가중)도 확인한다.

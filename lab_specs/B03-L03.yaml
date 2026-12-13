@@ -1,0 +1,37 @@
+id: B03-L03
+chapter: 3
+title: 결측치 확인과 처리
+time_min: 15
+objective: isna()/sum() 으로 결측치를 세고 dropna()/fillna() 로 처리하며 Pandas 3.x 에서 inplace 사용의 주의점을 이해한다.
+sources: ["기초 교재 Practice 4-1 (p.74-75)", "기초 교재 Practice 4-2 (p.76-77)", "기초 교재 Practice 4-3 (p.78-79)"]
+changes: "np.NaN(NumPy 2.x 에서 삭제) 를 np.nan 으로 수정. `df['Weight'].fillna(m, inplace=True)` 는 Copy-on-Write 로 원본이 바뀌지 않으므로 `df['Weight'] = df['Weight'].fillna(m)` 로 수정. `dropna(inplace=True)` 는 deprecated 경고가 있으므로 대입 방식을 기본으로 하고 inplace 의 반환값 None 만 확인."
+src: lab_src/ch03_pandas/B03-L03_missing_values.py
+steps:
+  - title: 결측치 확인
+    detail: "`df.isna().sum()` 으로 컬럼별 결측 개수를 센다."
+    expected: Weight 1, Option 1, Rate 2
+  - title: dropna 와 fillna
+    detail: "`dropna()` 로 결측 행을 제거하고 `fillna(0)` 으로 모든 결측을 0 으로 채운다. 원본은 유지된다."
+    expected: dropna 결과 2행
+  - title: 평균으로 채우기와 chained inplace 함정
+    detail: "교재 방식(`df['Weight'].fillna(m, inplace=True)`)이 원본을 바꾸지 못함을 확인하고 대입 방식으로 고친다."
+    expected: 교재 방식 후 결측 1개 그대로, 대입 방식 후 0개
+  - title: inplace 의 의미
+    detail: "`dropna(inplace=True)` 는 None 을 반환하고 원본을 바꾼다는 점을 확인하고, 권장 방식(새 변수 대입)과 비교한다."
+    expected: 반환값 None, 원본 2행
+expected_result: 결측 개수 확인, 3가지 처리 방식과 inplace 동작(및 Pandas 3.x 에서의 chained inplace 무효)을 설명할 수 있다.
+verify:
+  - "na_count['Rate'] == 2"
+  - "len(dropped) == 2 이고 원본 len(df) == 6"
+  - "df['Weight'].isna().sum() == 0"
+  - "교재 방식으로 처리한 bad 의 결측은 1개 그대로"
+troubleshooting:
+  - problem: "AttributeError: np.NaN was removed in the NumPy 2.0 release"
+    solution: "`np.nan` (소문자) 을 사용한다."
+  - problem: "ChainedAssignmentError 경고가 나오고 결측이 그대로 남는다"
+    solution: "`df['col'].fillna(v, inplace=True)` 대신 `df['col'] = df['col'].fillna(v)` 또는 `df.fillna({'col': v})` 를 사용한다."
+  - problem: "re = df.dropna(inplace=True) 후 re 가 None 이다"
+    solution: "inplace=True 는 반환값이 없다. 결과가 필요하면 inplace 없이 `re = df.dropna()` 를 쓴다."
+extension:
+  - "`df.fillna({'Weight': df['Weight'].mean(), 'Rate': 0})` 로 컬럼별로 다른 값을 채워 보자."
+instructor_notes: "이 Lab 이 Pandas 3.x 변경점의 핵심이다. 경고 메시지를 학습자가 직접 읽게 하고 '왜 원본이 안 바뀔까' 를 Copy-on-Write 로 설명한다. 교재 Practice 4-1~4-3 은 같은 DataFrame 을 세 번 만들므로 make_df() 로 합쳤다. fillna(0) 이 bool 의미를 깨는 점은 토론 주제로 쓴다. 15분 중 Step 3 에 6분을 배정한다."

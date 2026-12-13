@@ -1,0 +1,35 @@
+id: B03-L05
+chapter: 3
+title: DataFrame 변경 (컬럼·값·자료형)
+time_min: 15
+objective: 컬럼 추가·이름 변경·값 수정·삭제와 to_numeric/astype 형 변환을 수행하고 Copy-on-Write 동작을 이해한다.
+sources: ["기초 교재 Practice 6-1 (p.88-89)", "기초 교재 Practice 6-2 (p.90-91)", "기초 교재 Practice 6-3 (p.92-93)"]
+changes: rename/drop 의 inplace=True 를 대입 방식으로 수정(Pandas 3.x 에서 inplace 는 deprecated 경고). Pandas 3.x 의 문자열 dtype(str)과 Copy-on-Write 예제(슬라이스 수정이 원본에 영향 없음) 추가.
+src: lab_src/ch03_pandas/B03-L05_modify_dataframe.py
+steps:
+  - title: 컬럼 추가와 이름 변경
+    detail: "`df['Type'] = 'A'`, `rename(columns=...)`, `df.columns = [...]` 를 실행한다."
+    expected: 컬럼이 Name, Weight, Option, Grade 로 변경
+  - title: 값 변경과 컬럼 삭제
+    detail: "`loc` 로 특정 값/조건에 맞는 값을 바꾸고 `drop(..., axis=1)` 로 컬럼을 삭제한다."
+    expected: Type 결측 2개, 남은 컬럼 Name/Rate/Type
+  - title: Copy-on-Write 확인
+    detail: 조건으로 추출한 부분 DataFrame 을 수정해도 원본이 바뀌지 않음을 확인한다.
+    expected: 원본 Rate 그대로
+  - title: 자료형 변경
+    detail: "`pd.to_numeric` 으로 문자열 숫자를 int64 로, `astype(str)` 로 다시 문자열로 바꾼다."
+    expected: Weight int64 -> str
+expected_result: DataFrame 의 구조와 값, 자료형을 원하는 대로 변경하고 원본 보존 규칙을 설명할 수 있다.
+verify:
+  - "df.columns == ['Name','Weight','Option','Grade'] (Step 1)"
+  - "df['Type'].isna().sum() == 2"
+  - "base['Rate'] 가 수정 전 값 그대로"
+  - "to_numeric 후 dtype 이 int64"
+troubleshooting:
+  - problem: "ValueError: Length mismatch (df.columns = [...])"
+    solution: "전체 컬럼명을 한 번에 바꿀 때는 기존 컬럼 수와 같은 개수의 이름을 줘야 한다."
+  - problem: "KeyError after drop"
+    solution: "`drop` 은 새 DataFrame 을 반환한다. `df = df.drop(...)` 처럼 다시 대입하고, 컬럼 삭제는 `axis=1` (또는 `columns=`) 을 지정한다."
+extension:
+  - "`pd.to_numeric(s, errors='coerce')` 로 잘못된 문자열이 섞인 Series 를 변환해 보자."
+instructor_notes: "교재의 inplace=True 코드를 그대로 쓰면 경고가 나므로 대입 방식 습관을 강조한다. Copy-on-Write 단계에서 '슬라이스를 바꿨는데 원본은 왜 그대로일까' 를 질문한다. Weight 를 Wight 로 오타 낸 예제처럼 컬럼 이름 오타가 KeyError 의 흔한 원인임을 알려 준다. 시간 배분은 4/5/3/3분."

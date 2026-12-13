@@ -1,0 +1,39 @@
+id: B04-L01
+chapter: 4
+title: countplot 과 barplot 으로 막대그래프 그리기
+time_min: 15
+objective: countplot 으로 범주별 개수를, barplot 으로 범주별 평균을 그리고 estimator/errorbar 인자로 막대 계산 방식을 바꿀 수 있다.
+sources: ["기초 교재 Practice 2-1 (p.110-111)", "기초 교재 Practice 2-2 (p.112-113)"]
+changes: "load 대신 datasets/tips.csv 사용. Pandas 3.x 의 value_counts 출력(name=count), sex 평균 순서(Female, Male), np.median estimator 사용 시 numpy import, Seaborn 0.13 의 errorbar 인자를 반영."
+src: lab_src/ch04_seaborn/B04-L01_bar_plots.py
+steps:
+  - title: 데이터 준비
+    detail: "`pd.read_csv(data_path('tips.csv'))` 로 tips 를 읽고 `head(10)` 을 확인한다."
+    expected: "244행 7열"
+  - title: countplot
+    detail: "`sns.countplot(data=tips, x='day')` 로 요일별 개수 막대를 그린다."
+  - title: value_counts 비교와 hue
+    detail: "`value_counts()` 로 같은 개수를 확인하고 `hue='smoker'` 로 그룹을 나눈다."
+    expected: "Sat 87, Sun 76, Thur 62, Fri 19"
+  - title: barplot 과 평균
+    detail: "`barplot(x='sex', y='tip')` 을 그리고 `groupby('sex')['tip'].mean()` 과 비교한다."
+    expected: "Female 2.83, Male 3.09"
+  - title: estimator 와 errorbar
+    detail: "`estimator=np.median`, `errorbar=None` 을 지정해 중앙값 막대를 그린다."
+expected_result: 요일별 개수 막대, 흡연 여부로 나뉜 막대, 성별 팁 평균/중앙값 막대가 표시된다.
+verify:
+  - "tips.shape == (244, 7)"
+  - "value_counts()['Sat'] == 87"
+  - "Male 평균 팁 ≈ 3.0896"
+  - "median 막대 높이가 평균과 다름(Female 2.75, Male 3.00)"
+troubleshooting:
+  - problem: "NameError: name 'np' is not defined"
+    solution: "estimator=np.median 을 쓰려면 import numpy as np 가 필요하다(교재는 import 누락)."
+  - problem: "FileNotFoundError: tips.csv"
+    solution: "data_path('tips.csv') 를 사용하고 저장소 루트의 datasets/ 에 파일이 있는지 확인한다."
+  - problem: "TypeError: barplot() got an unexpected keyword argument 'ci'"
+    solution: "Seaborn 0.13 에서는 ci 가 제거되었다. errorbar=('ci', 95) 또는 errorbar=None 을 사용한다."
+extension:
+  - "errorbar='sd' 로 표준편차 오차 막대를 그려 비교한다."
+  - "hue='sex' 와 palette='Set2' 를 함께 사용해 색을 바꾼다."
+instructor_notes: "총 15분: 데이터 3분, countplot 4분, barplot 5분, 정리 3분. 흔한 실수는 countplot 에 y 를 같이 주거나 barplot 이 개수를 센다고 오해하는 것이다. 막대 위의 검은 선이 신뢰구간임을 짚어 주고, 평균과 중앙값 막대가 다른 이유를 토론하게 한다."

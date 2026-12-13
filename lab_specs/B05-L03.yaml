@@ -1,0 +1,45 @@
+id: B05-L03
+chapter: 5
+title: RBF 커널과 GridSearchCV
+time_min: 25
+objective: RBF 커널 SVM 의 C 와 gamma 가 모델 복잡도에 미치는 영향을 이해하고 GridSearchCV 로 하이퍼파라미터를 교차검증으로 탐색한다.
+sources: ["기초 교재 Practice 3-2 (p.145-146)"]
+changes: |
+  교재는 평가 결과 표시 순서가 뒤섞여 있어 `예측 → 평가 → 혼동행렬` 순서로 재배치했다.
+  gamma 변화에 따른 학습/테스트 정확도 비교와 교차검증 점수 히트맵을 추가했다.
+  `GridSearchCV(verbose=3)` 출력은 길어 생략했다.
+src: lab_src/ch05_ml_supervised/B05-L03_svm_rbf_gridsearch.py
+steps:
+  - title: 데이터 준비 (L02 와 동일)
+    detail: "Breast Cancer 데이터를 분할하고 스케일링한다."
+    expected: "(455, 30) (114, 30)"
+  - title: RBF 커널 SVM (gamma=0.01, C=100)
+    detail: "`SVC(kernel='rbf', gamma=0.01, C=100)` 를 학습·평가한다."
+    expected: accuracy 0.9561, precision 0.9714, recall 0.9577
+  - title: gamma 가 커지면?
+    detail: "C=1 고정, gamma 를 0.001~10 으로 바꾸며 학습/테스트 정확도를 표와 그래프로 비교한다."
+    expected: gamma=10 에서 train 1.0 근처, test 크게 하락
+  - title: GridSearchCV
+    detail: "C 5개 × gamma 5개, `cv=3` 으로 학습 데이터에서 탐색하고 `best_params_`, `best_score_` 와 CV 점수 히트맵을 확인한다."
+    expected: "best {'C': 1000, 'gamma': 0.0001, 'kernel': 'rbf'}, CV 0.9692"
+  - title: 최적 모델로 테스트 평가
+    detail: "`grid.predict` 로 테스트 데이터를 예측해 지표와 혼동행렬을 확인한다."
+    expected: accuracy 0.9737, precision 0.9722, recall 0.9859
+expected_result: 그리드서치 최적 조합 C=1000, gamma=0.0001, 테스트 정확도 0.9737.
+verify:
+  - "gamma=10 모델의 train-test 정확도 차이가 0.1 초과"
+  - "`grid.best_params_` 에 C, gamma, kernel 키가 존재"
+  - "`grid.best_score_` 약 0.969, 테스트 accuracy 0.9737"
+troubleshooting:
+  - problem: GridSearchCV 가 오래 걸린다
+    solution: 조합 수 × cv 만큼 학습한다. 그리드를 줄이거나 `n_jobs=-1` 을 사용한다(25×3=75회 학습, 이 데이터에서는 수 초).
+  - problem: "`best_score_` 와 테스트 정확도가 다르다고 오류라고 생각한다"
+    solution: best_score_ 는 학습 데이터 내부 3-겹 교차검증 평균이고, 테스트 정확도는 별도 20% 데이터에 대한 값이므로 다르다. 테스트 데이터로 파라미터를 고르면 안 된다.
+extension:
+  - "`RandomizedSearchCV` 로 `C`, `gamma` 를 로그 균등분포에서 샘플링해 비교한다."
+  - "`scoring='recall'` 로 바꿔 최적 조합이 달라지는지 확인한다."
+instructor_notes: |
+  25분 배분: RBF 학습 5분, gamma 실험 8분, GridSearchCV 8분, 평가·토론 4분.
+  C 는 규제의 역수(클수록 마진 위반을 덜 허용), gamma 는 영향 반경의 역수(클수록 경계가 복잡)라는 점을 그래프로 직접 보게 한다.
+  교재는 gamma=0.01, C=100 을 단순 사용하지만 임의 선택임을 강조하고, 교차검증 점수 히트맵에서 gamma=1 열이 전부 낮은 것을 과대적합 사례로 설명한다.
+  테스트 데이터 누수 문제를 토론 질문으로 사용한다.

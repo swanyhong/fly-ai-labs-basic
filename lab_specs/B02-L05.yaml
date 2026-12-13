@@ -1,0 +1,39 @@
+id: B02-L05
+chapter: 2
+title: 히스토그램과 박스플롯
+time_min: 15
+objective: hist 로 연속형 데이터 분포를, boxplot 으로 사분위수와 이상치를 시각화한다.
+sources:
+- 기초 교재 Practice 9-1 (p.49)
+- 기초 교재 Practice 9-2 (p.50)
+- 기초 교재 Practice 10-1 (p.52)
+- 기초 교재 Practice 10-2 (p.53)
+changes: 교재 9-1 목표 문구 정정, 시드 고정, bins 비교와 사분위수 계산 셀 추가.
+src: lab_src/ch02_matplotlib/B02-L05_hist_boxplot.py
+steps:
+- title: 기본 히스토그램
+  detail: 정규분포 난수 250개를 `hist()` 로 그리고 반환값을 확인한다.
+- title: bins 와 색상
+  detail: bins=20 과 색상 지정, bins 에 따른 모양 차이를 비교한다.
+- title: 박스플롯
+  detail: 세 그룹 데이터를 `boxplot` 으로 그리고 눈금 이름을 A, B, C 로 바꾼다.
+- title: 박스 채우기와 이상치 마커
+  detail: '`patch_artist`, `sym` 을 적용하고 실제 사분위수와 비교한다.'
+expected_result: 기본 10구간·20구간 히스토그램, bins 3/10/60 비교 그림, 3개 박스플롯, 채워진 박스와 빨간 이상치 마커 그래프가 표시된다.
+verify:
+- 기본 hist 의 구간 수 10, 개수 합 250
+- bins=20 일 때 구간 수 20
+- boxplot 의 박스 3개
+- 출력된 Q1/중앙값/Q3/IQR 이 그래프와 일치
+troubleshooting:
+- problem: '`boxplot` 의 `labels` 인자 경고/오류'
+  solution: Matplotlib 3.9 이후 `labels` 는 `tick_labels` 로 변경되었다. 본 실습은 `plt.xticks` 를 사용한다.
+- problem: hist 의 막대 모양이 매번 달라짐
+  solution: 난수 시드(`np.random.seed`)를 고정한다.
+- problem: '`sym=''ro''` 효과가 안 보임'
+  solution: 이상치가 없는 데이터에는 마커가 없다. 시드를 바꾸거나 큰 값을 넣어 본다.
+extension:
+- '데이터에 이상치 값(예: 40)을 추가해 박스플롯 변화를 확인하자.'
+- '`plt.hist(..., density=True)` 로 확률밀도 형태를 그려 보자.'
+instructor_notes: '히스토그램 6분, 박스플롯 9분으로 진행한다. 반환값 counts, edges 를 출력해 막대 높이가 ''구간별 개수''임을 확인시키면 히스토그램과
+  막대 그래프의 차이가 명확해진다. 교재 9-1 목표의 ''막대 그래프'' 표현은 ''히스토그램''으로 정정했다. 토론: 박스 길이(IQR)가 길면 무엇을 의미하는가?'

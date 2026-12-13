@@ -1,0 +1,42 @@
+id: B06-L01
+chapter: 6
+title: K-평균 군집화와 엘보우 메소드
+time_min: 20
+objective: Mall Customers 데이터를 스케일링해 KMeans 로 군집화하고, 엘보우(inertia)와 실루엣 점수로 적절한 K 를 판단한다.
+sources: ["기초 교재 Practice 6-1 (p.159-161)"]
+changes: >-
+  Mall_Customers.csv 는 GitHub 미러(Kaggle CC0)를 datasets/ml2_Mall_Customers.csv 로 사용. 교재 코드의 변수 혼동(스케일링 후 ndarray 인 df 에 df['label'] 대입, 정의되지 않은 data 사용)을
+  X/df 분리로 수정. n_init 명시, 실루엣 점수 추가, 군집 평가 설명 보강.
+src: lab_src/ch06_ml_regression_unsupervised/B06-L01_kmeans_clustering.py
+steps:
+  - title: 데이터 준비
+    detail: "`ml2_Mall_Customers.csv` 를 읽고 `Annual Income (k$)`, `Spending Score (1-100)` 두 컬럼만 추출한다."
+    expected: df.shape == (200, 2)
+  - title: 스케일링
+    detail: "`MinMaxScaler` 로 `fit_transform` 하여 ndarray `X` 를 만든다. 거리 기반 알고리즘이라 필수다."
+    expected: X 의 최솟값 0, 최댓값 1
+  - title: K=3 학습과 예측
+    detail: "`KMeans(n_clusters=3, n_init=10, random_state=42)` 를 학습하고 `predict` 로 라벨을 얻어 산점도로 확인한다."
+    expected: 200개 라벨, 3종류의 군집
+  - title: 엘보우와 실루엣
+    detail: "K=1~9 의 `inertia_` 를 기록해 꺾은선으로 그리고, K≥2 의 `silhouette_score` 를 계산해 가장 큰 K 를 찾는다."
+    expected: inertia 단조 감소, 실루엣 최대 K=5
+expected_result: 산점도에 군집이 색으로 구분되고, 엘보우 그래프가 K=5 부근에서 꺾이며 실루엣 점수는 K=5 에서 최대(약 0.559)가 된다.
+verify:
+  - "df.shape == (200, 2), X 값 범위 [0, 1]"
+  - "K=3 라벨 길이 200, 고유값 3개"
+  - "inertia 리스트 길이 9, 모두 감소"
+  - "silhouette 최대 K == 5"
+troubleshooting:
+  - problem: "KeyError: 'label' 또는 TypeError: 'numpy.ndarray' ... 에 컬럼 대입"
+    solution: "스케일링 결과는 ndarray 이다. 라벨은 컬럼 이름이 보존된 원본 DataFrame 의 복사본(df.copy())에 붙인다."
+  - problem: "NameError: name 'data' is not defined"
+    solution: "교재 코드의 data 는 오타다. 스케일링한 배열 X 를 fit/predict 에 사용한다."
+  - problem: "실행할 때마다 군집 번호가 달라진다"
+    solution: "군집 번호는 임의 이름표다. random_state 를 고정하고 번호가 아닌 군집의 특성(소득/소비)으로 해석한다."
+extension:
+  - "K=5 로 학습해 각 군집의 소득/소비 평균(cluster_centers_ 를 inverse_transform)을 해석해 보기"
+  - "Age 를 포함한 3개 피처로 군집화하고 실루엣 점수를 비교하기"
+instructor_notes: >-
+  소요 시간은 데이터/스케일링 5분, K=3 학습 5분, 엘보우·실루엣 10분으로 배분한다. 흔한 실수는 스케일링 후 DataFrame 으로 착각하는 것과 K=3 을 정답으로 생각하는 것이다.
+  inertia 는 K 가 커질수록 항상 줄어들기 때문에 엘보우만으로는 모호할 수 있고 실루엣을 함께 본다는 점을 강조한다. 토론 질문: 비즈니스 관점에서 3개와 5개 군집 중 어느 쪽이 쓸모 있을까?

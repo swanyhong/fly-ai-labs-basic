@@ -1,0 +1,35 @@
+id: B03-L04
+chapter: 3
+title: 인덱싱과 슬라이싱 (loc / iloc)
+time_min: 20
+objective: loc(라벨)·iloc(위치)·불리언 조건으로 행과 열을 추출하고 select_dtypes 로 자료형별 컬럼을 선택한다.
+sources: ["기초 교재 Practice 5-1 (p.81-82)", "기초 교재 Practice 5-2 (p.83-84)", "기초 교재 Practice 5-3 (p.85)", "기초 교재 Practice 5-4 (p.86)"]
+changes: Pandas 3.x 에서 문자열 컬럼 dtype 이 str 이 되어 select_dtypes(include=['str']) 로 문자열 컬럼을 고르는 예를 추가. 교재 p.82 결과의 type 출력 표기 오류(첫 결과가 DataFrame 이어야 함)는 실행 결과로 확인.
+src: lab_src/ch03_pandas/B03-L04_indexing_slicing.py
+steps:
+  - title: loc 슬라이싱
+    detail: "`df.loc[2:4]` 와 `df.loc[2:4, ['Name','Weight']]`, `df.loc[2:4,'Weight']` 의 결과 타입(DataFrame/Series)을 비교한다."
+    expected: 끝 라벨 포함 3행, 한 컬럼이면 Series
+  - title: 조건으로 행 고르기
+    detail: "`df.loc[df['Rate']>0.8, [...]]` 와 `&` 로 이은 다중 조건(각 조건은 괄호)을 작성한다."
+    expected: 4행, 다중 조건 3행
+  - title: iloc 슬라이싱
+    detail: "`df.iloc[2:4, 1:-1]` 로 위치 기반 추출을 하고 loc 과 끝 범위 규칙을 비교한다."
+    expected: shape (2, 3)
+  - title: select_dtypes
+    detail: "수치형('number'), 문자열('str'), 'bool' 컬럼을 각각 고른다."
+    expected: number -> Weight, Rate (bool 은 제외)
+expected_result: loc/iloc/조건 인덱싱의 차이를 코드로 보이고 원하는 부분집합을 추출할 수 있다.
+verify:
+  - "rows.shape == (3, 5)"
+  - "w 가 Series 이고 값이 [52, 78, 54]"
+  - "both['Name'] == ['Jackson','Liam','James']"
+  - "nums.columns == ['Weight','Rate']"
+troubleshooting:
+  - problem: "ValueError: The truth value of a Series is ambiguous"
+    solution: "다중 조건에서 `and`/`or` 대신 `&`/`|` 를 쓰고 각 조건을 괄호로 감싼다."
+  - problem: "loc 과 iloc 의 행 수가 달라 보인다"
+    solution: "loc 슬라이스는 끝 라벨을 포함하고 iloc 슬라이스는 끝 위치를 포함하지 않는다."
+extension:
+  - "`df.query('Rate > 0.8 and Option')` 으로 같은 결과를 얻어 보자."
+instructor_notes: "loc 은 포함·iloc 은 미포함이라는 규칙을 칠판에 정리하고 시작한다. 인덱스가 0부터인 이 데이터에서는 두 방식이 우연히 비슷해 보이므로 인덱스가 섞인 경우(정렬 후)를 질문으로 던진다. 괄호 누락 오류는 일부러 한 번 발생시켜 보여 준다. 시간 배분은 loc 6분, 조건 6분, iloc 4분, select_dtypes 4분."

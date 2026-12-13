@@ -1,0 +1,46 @@
+id: B05-L04
+chapter: 5
+title: 붓꽃 분류 - 결정 트리
+time_min: 15
+objective: 결정 트리를 학습하고 plot_tree 로 시각화하며, 지니 불순도와 max_depth 가 복잡도·과대적합에 미치는 영향을 확인한다.
+sources: ["기초 교재 Practice 4-1 (p.148-151)", "기초 교재 Practice 4-2 (p.152)"]
+changes: |
+  교재의 shape 출력 (455,30) 은 SVM 결과의 잔재이므로 iris 의 (120,4),(30,4) 로 수정했다. `print_scores(y_true, y_pred)` 의 `y_true` 미정의 오류는 `y_test` 로 고쳤다.
+  교재에 빠져 있는 `DecisionTreeClassifier` 생성·학습 코드를 추가하고 `random_state=42` 로 재현성을 확보했다.
+  plot_tree 에 특성/클래스 이름을 넣었고 깊이별 정확도 비교와 특성 중요도를 추가했다.
+src: lab_src/ch05_ml_supervised/B05-L04_decision_tree_iris.py
+steps:
+  - title: 데이터 준비와 분할
+    detail: "iris 를 DataFrame 으로 만들고 `test_size=0.2, random_state=42` 로 분할, 넘파이 배열로 변환한다."
+    expected: "(120, 4) (30, 4)"
+  - title: 제한 없는 트리 학습과 시각화
+    detail: "`DecisionTreeClassifier(random_state=42)` 를 학습하고 `plot_tree` 로 각 노드의 gini/samples/value/class 를 읽는다."
+    expected: 깊이 6, 리프 10
+  - title: 평가
+    detail: 혼동행렬 히트맵과 accuracy/precision/recall(macro)을 계산한다.
+    expected: 모두 1.0000
+  - title: max_depth 로 복잡도 제한
+    detail: "`max_depth=3` 트리를 학습·시각화하고 깊이 1,2,3,4,None 의 train/test/5-겹 CV 정확도를 비교한다."
+    expected: max_depth=1 은 약 0.63~0.68, 3 이상은 0.95 이상
+  - title: 특성 중요도
+    detail: "`feature_importances_` 를 막대그래프로 그린다."
+    expected: petal length 가 가장 큼
+expected_result: 제한 없는 트리와 max_depth=3 트리 모두 테스트 정확도 1.0, 가장 중요한 특성은 petal length.
+verify:
+  - "`X_train.shape == (120, 4)`"
+  - "제한 없는 트리의 테스트 정확도 1.0, 깊이 6, 리프 10"
+  - "`dtc3.get_depth() <= 3`"
+  - "`feature_importances_` 합이 1"
+troubleshooting:
+  - problem: "`NameError: name 'y_true' is not defined`"
+    solution: "`print_scores(y_test, y_pred)` 처럼 정의된 변수를 인자로 넘긴다."
+  - problem: 실행할 때마다 트리 모양이 달라진다
+    solution: 동점 분할에서 특성이 무작위로 선택되므로 `random_state=42` 를 지정한다.
+extension:
+  - "`criterion='entropy'` 로 바꿔 트리 구조를 비교한다."
+  - "`export_text` 로 트리를 텍스트 규칙으로 출력한다."
+instructor_notes: |
+  15분 배분: 학습·시각화 6분, 평가 3분, max_depth 비교 4분, 중요도 2분.
+  결정 트리는 스케일링이 필요 없는 이유(한 특성의 임계값 비교)를 설명하되, scikit-learn 1.3 이후 결측치를 일부 지원해도 범주형은 인코딩이 필요함을 언급한다.
+  테스트 정확도가 1.0 이라도 샘플이 30개라 신뢰도가 낮다는 점과 교차검증을 연결한다.
+  지니 불순도 0 인 리프가 많을수록 과대적합 가능성이 높다는 것을 토론한다.

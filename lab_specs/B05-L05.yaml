@@ -1,0 +1,48 @@
+id: B05-L05
+chapter: 5
+title: 와인 색상 분류 - 랜덤 포레스트
+time_min: 20
+objective: 중복 제거와 층화 분할로 랜덤 포레스트를 학습·평가하고, 단일 결정 트리와 비교하며 특성 중요도(불순도 기반 vs permutation)를 해석한다.
+sources: ["기초 교재 Practice 5-1 (p.154-157)"]
+changes: |
+  원본 winequality.csv 를 구할 수 없어 UCI 레드/화이트 와인 품질 데이터(shrikant-temburwar/Wine-Quality-Dataset 사본, CC BY 4.0)에서 레드 1,599행 + 화이트 무작위 1,601행(seed 42)을 합쳐 `datasets/ml1_winequality.csv`(3,200행, 13컬럼)로 대체했다. 중복 행 수가 교재(492)와 달라 356 이며, 중복 제거 후 2,844행(교재 2,708행)이다.
+  교재의 `wine[wine.duplicated(keep='last')]` 는 중복된 행만 선택하는 오류이므로 `wine[~wine.duplicated(keep='last')]` 로 수정했다. `tratify` 오타를 `stratify` 로, 코드 실행 순서를 바로잡았다.
+src: lab_src/ch05_ml_supervised/B05-L05_random_forest_wine.py
+steps:
+  - title: 데이터 불러오기와 중복 확인
+    detail: "`ml1_winequality.csv` 를 읽고 `duplicated(keep='last')`, `~` 로 중복 제거, `countplot` 으로 클래스 분포를 본다."
+    expected: 3200 → 2844행, white 1485 / red 1359
+  - title: 레이블 인코딩과 층화 분할
+    detail: "`label` 을 red=0, white=1 로 변환하고 `train_test_split(test_size=0.3, stratify=y, random_state=42)` 로 분할한다."
+    expected: Train (1990, 12), Test (854, 12)
+  - title: 랜덤 포레스트 학습과 평가
+    detail: "`RandomForestClassifier(n_jobs=-1, random_state=42)` 를 학습하고 지표·혼동행렬을 확인한다."
+    expected: accuracy 0.9918, precision 0.9867, recall 0.9978
+  - title: 단일 결정 트리와 비교
+    detail: 같은 데이터로 결정 트리를 학습해 테스트 정확도를 비교한다.
+    expected: 트리 0.974 < 포레스트 0.992
+  - title: 특성 중요도
+    detail: "`feature_importances_` 와 `permutation_importance` 를 비교 막대그래프로 그린다."
+    expected: chlorides, total sulfur dioxide 가 상위
+expected_result: 랜덤 포레스트 테스트 정확도 약 0.992 (혼동행렬 [[402,6],[1,445]]), 단일 트리보다 높음.
+verify:
+  - "`df.shape == (2844, 13)`"
+  - "`X_train.shape == (1990, 12)`, 학습/테스트의 white 비율이 거의 같음"
+  - "랜덤 포레스트 정확도 > 0.97 이고 단일 트리 이상"
+  - "특성 중요도 합 = 1"
+troubleshooting:
+  - problem: 중복 제거 후 데이터가 400 행 안팎으로 줄었다
+    solution: "`wine[wine.duplicated()]` 는 중복된 행만 고른다. `wine[~wine.duplicated(keep='last')]` 또는 `wine.drop_duplicates(keep='last')` 를 사용한다."
+  - problem: "`TypeError: train_test_split() got an unexpected keyword argument 'tratify'`"
+    solution: 오타이다. `stratify=y` 로 쓴다.
+  - problem: "`SettingWithCopyWarning` 가 뜬다"
+    solution: 필터링한 DataFrame 에 `.copy()` 를 붙인 뒤 컬럼을 수정한다.
+extension:
+  - "`n_estimators` 를 10, 50, 200 으로 바꿔 정확도와 학습 시간을 비교한다."
+  - "`oob_score=True` 로 OOB 점수를 확인한다."
+  - "`quality` 컬럼을 제외하고 재학습한다."
+instructor_notes: |
+  20분 배분: 중복 처리·분할 8분, 학습·평가 6분, 트리 비교 2분, 특성 중요도 4분.
+  교재의 중복 제거 코드가 거꾸로 되어 있음을 직접 실행해 보여 주면 효과가 크다(492행만 남는다).
+  불순도 기반 중요도는 학습 데이터 기준이며 값이 다양한 연속형 특성에 치우칠 수 있으므로 permutation importance 와 함께 해석하도록 안내한다.
+  배깅, 부트스트랩, 노드별 무작위 특성 선택을 한 문장으로 정리하고 부스팅과 구분한다.

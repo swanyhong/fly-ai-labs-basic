@@ -1,0 +1,39 @@
+id: B06-L02
+chapter: 6
+title: PCA 차원 축소와 설명 분산
+time_min: 15
+objective: 붓꽃 데이터를 표준화 후 PCA 로 2차원으로 줄이고 설명 분산 비율을 해석하며, 축소 전/후 결정 트리 분류 성능을 비교한다.
+sources: ["기초 교재 Practice 7-1 (p.163-164)", "기초 교재 Practice 7-2 (p.165)"]
+changes: >-
+  교재는 StandardScaler 를 import 만 하고 사용하지 않았으며 7-2 에서 PCA 결과 대신 원본 X 를 분할했다. 표준화 적용, 원본/PCA 비교로 수정.
+  다중 클래스에서 precision/recall 은 average='macro' 가 필요(기본 binary 는 오류). 설명 분산 비율 확인 추가.
+src: lab_src/ch06_ml_regression_unsupervised/B06-L02_pca_dimension_reduction.py
+steps:
+  - title: 데이터 준비
+    detail: "iris 를 DataFrame 으로 만들고 피처 `X`(4열)와 레이블 `y` 를 분리한다."
+    expected: X.shape == (150, 4)
+  - title: 표준화와 PCA
+    detail: "`StandardScaler` 후 `PCA(n_components=2)` 로 `X2` 를 만들고 산점도를 그린다."
+    expected: PC_1/PC_2 산점도에서 setosa 가 분리됨
+  - title: 설명 분산 비율
+    detail: "`pca.explained_variance_ratio_` 와 합계를 확인한다."
+    expected: "[0.7296 0.2285], 합 0.9581"
+  - title: 축소 전/후 분류 비교
+    detail: "원본 X 와 X2 각각을 8:2 로 나눠 `DecisionTreeClassifier` 를 학습하고 정확도·macro 정밀도·재현율을 비교한다."
+    expected: 원본 정확도 1.0, PCA 정확도 약 0.933
+expected_result: 2개의 주성분이 분산의 약 95.8% 를 설명하고, 2차원만으로도 약 93% 정확도로 분류된다.
+verify:
+  - "X2.shape == (150, 2)"
+  - "설명 분산 합 0.9 초과"
+  - "두 입력 모두 정확도 0.8 초과"
+troubleshooting:
+  - problem: "ValueError: Target is multiclass but average='binary'"
+    solution: "붓꽃은 3클래스다. precision_score/recall_score 에 average='macro' 를 지정한다."
+  - problem: "PCA 결과가 표준화 여부에 따라 달라진다"
+    solution: "PCA 는 분산 기반이므로 단위가 큰 피처가 지배한다. StandardScaler 로 먼저 표준화한다."
+extension:
+  - "n_components=0.95 로 설정해 분산 95% 를 보존하는 주성분 수 확인하기"
+  - "Pipeline(StandardScaler, PCA, DecisionTree) 로 데이터 누수 없이 교차 검증하기"
+instructor_notes: >-
+  데이터 준비 3분, PCA 5분, 설명 분산 3분, 분류 비교 4분으로 진행한다. 정확도가 줄어든 이유(정보 손실)와 설명 분산 비율의 의미를 연결해 설명한다.
+  전체 데이터에 PCA 를 fit 한 뒤 분할하는 것은 엄밀히 누수이므로 실무에서는 Pipeline 을 쓴다고 짚는다. 토론 질문: 주성분 축 PC_1 은 무엇을 의미하는가?

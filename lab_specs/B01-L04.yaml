@@ -1,0 +1,39 @@
+id: B01-L04
+chapter: 1
+title: 배열 생성 함수
+time_min: 15
+objective: arange, linspace, zeros, ones, full, zeros_like/ones_like 로 배열을 만들고 각 함수의 차이와 선택 기준을 설명한다.
+sources: ["기초 교재 Practice 6-1 (p.15-16)"]
+changes: >-
+  교재 p.15 zeros() 결과의 2차원 부분이 1로 인쇄되어 있고, p.16 ones() 결과는 비어 있으며 full() 결과에 zeros/ones 결과가 잘못 들어가 있어
+  실제 실행 결과로 정정했다. np.eye, np.empty 를 간단히 추가했다.
+src: lab_src/ch01_numpy/B01-L04_creation_funcs.py
+steps:
+  - title: arange() — 간격으로 만들기
+    detail: "`np.arange(0, 10)`, `np.arange(0, 10, 0.5)`, `np.arange(10, 0, -1)` 로 배열을 만들고 끝값이 제외됨을 확인한다."
+    expected: "길이 10, 20, 10"
+  - title: linspace() — 개수로 만들기
+    detail: "`np.linspace(0, 10, 5)` 와 `np.linspace(0, 1, 5)` 를 만들고 끝값이 포함됨을 확인한다."
+    expected: "[ 0.  2.5  5.  7.5 10. ], [0.   0.25 0.5  0.75 1.  ]"
+  - title: zeros / ones / full
+    detail: "1차원/2차원 `zeros`, `ones` 와 `full((2, 3), 0.5)` 를 만든다. 2차원 이상은 shape 를 튜플로 준다."
+  - title: zeros_like / ones_like 와 기타 함수
+    detail: "`base` 와 같은 shape·dtype 의 배열을 `zeros_like`, `ones_like` 로 만들고 `np.eye`, `np.empty` 를 살펴본다."
+expected_result: "각 함수의 결과 배열과 shape 가 출력되고 모든 assert 가 통과한다."
+verify:
+  - "arange(0, 10, 0.5) 의 길이가 20"
+  - "linspace(0, 10, 5).tolist() == [0, 2.5, 5, 7.5, 10]"
+  - "zeros((2, 4)) 합 0, ones((2, 4)) 합 8"
+  - "zeros_like(base).shape == base.shape 이고 dtype 도 동일"
+troubleshooting:
+  - problem: "np.zeros(2, 4) 에서 TypeError 가 난다"
+    solution: "shape 는 튜플로 np.zeros((2, 4)) 처럼 하나의 인수로 전달한다. 두 번째 인수는 dtype 이다."
+  - problem: "arange(0, 1, 0.1) 의 원소 개수가 예상과 다르다"
+    solution: "부동소수점 오차 때문에 개수가 달라질 수 있다. 개수가 중요하면 linspace 를 사용한다."
+extension:
+  - "np.arange(0, 1, 0.1) 과 np.linspace(0, 1, 10) 을 비교해 보고 np.linspace(0, 1, 11) 과도 비교한다."
+  - "np.full_like, np.identity 를 찾아 사용해 본다."
+instructor_notes: >-
+  15분: arange/linspace 에 6분, zeros/ones/full 에 5분, like 계열에 4분을 쓴다. 'arange 는 간격, linspace 는 개수'라는 한 문장으로 정리한다.
+  끝 포함 여부(arange 는 제외, linspace 는 포함)가 가장 흔한 혼동이다. 교재의 zeros/ones/full 결과 인쇄 오류를 학생이 교재와 비교하다 발견할 수 있으니 정정 사실을 알려 준다.
+  질문: 그래프의 x 축 100개 점이 필요하면 어느 함수를 쓰겠는가?

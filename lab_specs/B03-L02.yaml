@@ -1,0 +1,35 @@
+id: B03-L02
+chapter: 3
+title: DataFrame 정보 확인하기
+time_min: 15
+objective: shape, dtypes, columns, index, info(), describe(), head(), tail() 로 데이터의 구조와 결측 여부를 파악한다.
+sources: ["기초 교재 Practice 3-1 (p.70-72)"]
+changes: titanic.csv 를 pd_titanic.csv 로 대체. Pandas 3.x 에서 문자열 컬럼 dtype 이 object 에서 str 로, info() 첫 줄이 pandas.DataFrame 으로 표시되는 점을 반영.
+src: lab_src/ch03_pandas/B03-L02_inspect_dataframe.py
+steps:
+  - title: 속성 확인
+    detail: "`shape`, `dtypes` 를 출력한다. 속성은 괄호 없이 쓴다."
+    expected: shape (891, 12), 문자열 컬럼 dtype 은 str
+  - title: info() 로 결측 확인
+    detail: "`info()` 의 Non-Null Count 와 `count()` 로 결측이 있는 컬럼을 찾는다."
+    expected: Age, Cabin, Embarked
+  - title: 인덱스와 컬럼명
+    detail: "`index`, `columns`, `columns.to_list()` 를 확인한다."
+    expected: RangeIndex(0~891), 컬럼 12개
+  - title: describe / head / tail
+    detail: "`describe()` 는 수치형만 요약하고 `include='all'` 이면 모든 컬럼을 요약함을 확인한다."
+    expected: Age count 714
+expected_result: 타이타닉 데이터의 크기, 자료형, 결측 컬럼(Age/Cabin/Embarked), 요약 통계를 설명할 수 있다.
+verify:
+  - "shp == (891, 12)"
+  - "has_na == ['Age', 'Cabin', 'Embarked']"
+  - "len(cols) == 12 이고 첫 컬럼은 PassengerId"
+  - "desc.loc['count', 'Age'] == 714"
+troubleshooting:
+  - problem: "TypeError: 'tuple' object is not callable (df.shape())"
+    solution: "shape 는 속성이므로 괄호 없이 `df.shape` 로 쓴다. 반대로 head/info/describe 는 메서드라 괄호가 필요하다."
+  - problem: "describe() 결과에 문자열 컬럼이 없다"
+    solution: "기본값은 수치형만 요약한다. `describe(include='all')` 를 사용한다."
+extension:
+  - "`titanic.describe(include='str')` 로 문자열 컬럼의 unique/top/freq 를 확인해 보자."
+instructor_notes: "교재는 dtype 이 object 로 나오지만 Pandas 3.x 에서는 str 임을 먼저 짚어 준다. info() 에서 결측이 큰 Cabin(204/891)을 보고 '이 컬럼을 어떻게 다룰까' 토론을 유도한다. 15분 중 5분은 describe 결과 해석(평균·사분위수)에 쓴다."

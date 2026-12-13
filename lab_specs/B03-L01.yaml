@@ -1,0 +1,35 @@
+id: B03-L01
+chapter: 3
+title: Series / DataFrame 만들고 파일 읽기
+time_min: 10
+objective: 리스트·딕셔너리로 Series 와 DataFrame 을 만들고 CSV/Excel 파일에서 DataFrame 을 읽는다.
+sources: ["기초 교재 Practice 2-1 (p.66)", "기초 교재 Practice 2-2 (p.67)", "기초 교재 Practice 2-3 (p.68)"]
+changes: 교재의 titanic.csv 는 배포본이 없어 같은 12개 컬럼 구조의 공개 데이터(datasets/pd_titanic.csv)로 대체. 딕셔너리 예제의 열 이름 오타 'Wight' 를 'Weight' 로 수정. Excel 예제는 titanic.xlsx 파일이 없으므로 메모리 버퍼에 쓰고 다시 읽는 방식으로 대체(openpyxl 필요, 미설치 시 안내 메시지).
+src: lab_src/ch03_pandas/B03-L01_series_dataframe_io.py
+steps:
+  - title: Series 만들기
+    detail: 리스트로 `pd.Series` 를 만들고 `name`, `index` 를 지정해 본다.
+    expected: dtype int64, 인덱스를 지정하면 라벨로 접근 가능
+  - title: DataFrame 만들기
+    detail: 2차원 리스트(`columns=`)와 딕셔너리로 DataFrame 을 만들고 `shape` 를 확인한다.
+    expected: shape (3, 5) 와 (4, 5)
+  - title: CSV 파일 읽기
+    detail: "`pd.read_csv(data_path('pd_titanic.csv'))` 로 타이타닉 데이터를 읽는다."
+    expected: shape (891, 12)
+  - title: Excel 파일 읽고 쓰기
+    detail: "`to_excel` 로 BytesIO 에 저장한 뒤 `read_excel` 로 읽어 같은 shape 인지 확인한다."
+    expected: openpyxl 이 있으면 (891, 12) 출력
+expected_result: Series/DataFrame 이 올바른 shape 로 생성되고 타이타닉 데이터가 (891, 12) 로 읽힌다.
+verify:
+  - "sr2['C'] == 3 이고 sr2.index 가 A~D"
+  - "df.shape == (3, 5), df2.shape == (4, 5)"
+  - "titanic.shape == (891, 12)"
+  - "Excel 왕복 후 shape 가 titanic 과 동일(openpyxl 설치 시)"
+troubleshooting:
+  - problem: "ImportError: Import openpyxl failed"
+    solution: "터미널에서 `pip install openpyxl` 후 해당 셀을 다시 실행한다. 미설치여도 노트북은 안내 메시지만 출력하고 계속 진행된다."
+  - problem: "FileNotFoundError: pd_titanic.csv"
+    solution: "경로를 직접 쓰지 말고 `data_path('pd_titanic.csv')` 를 사용하고, 저장소 루트의 datasets/ 폴더에 파일이 있는지 확인한다."
+extension:
+  - "`pd.Series` 에 딕셔너리를 넣어 인덱스가 키가 되는 것을 확인해 보자."
+instructor_notes: "Pandas 개념 도입 직후 10분 이내로 진행한다. Series 의 인덱스가 라벨이라는 점과 DataFrame 의 각 열이 Series 라는 점을 강조한다. 교재 딕셔너리 예제의 'Wight' 오타를 학생이 발견했는지 물어보면 좋다. Excel 셀에서 openpyxl 미설치 메시지가 나오면 pip install 로 해결하게 하되 시간이 부족하면 건너뛴다."
